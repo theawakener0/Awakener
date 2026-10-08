@@ -3,6 +3,45 @@
 import Ascii from "ascii.rest/astro"
 ---
 
-<div class="ascii-earth-container">
+<div class="ascii-earth-container w-full max-w-full min-w-0 overflow-x-clip flex justify-center">
     <Ascii piece="earth" />
 </div>
+
+<style>
+    .ascii-earth-container {
+        container-type: inline-size;
+    }
+
+    .ascii-earth-container :global(ascii-art) {
+        max-width: 100%;
+        min-width: 0;
+        display: block;
+    }
+
+    .ascii-earth-container :global(ascii-art > pre) {
+        max-width: 100%;
+        /* Fit 60 cols: char ≈ 0.6em → font-size ≈ 100cqi / 36 ≈ 2.77cqi */
+        font-size: 12px;
+        font-size: clamp(6px, 2.77cqi, 12px);
+        line-height: 1.2;
+        white-space: pre;
+        margin-inline: auto;
+    }
+
+    /* Fallback for browsers without container query units */
+    @supports not (font-size: 1cqi) {
+        .ascii-earth-container :global(ascii-art > pre) {
+            font-size: 12px;
+        }
+        @media (max-width: 640px) {
+            .ascii-earth-container :global(ascii-art > pre) {
+                font-size: 8px;
+            }
+        }
+        @media (max-width: 400px) {
+            .ascii-earth-container :global(ascii-art > pre) {
+                font-size: 6.5px;
+            }
+        }
+    }
+</style>
