@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Biography from '../components/Biography.astro';
 import ToolStack from '../components/ToolStack.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import HeroAsciiBackground from '../components/HeroAsciiBackground.astro';
 import { getPinnedRepos, getFallbackRepos, type PinnedRepo } from '../lib/github';
 import { getCollection, type CollectionEntry } from 'astro:content';
 
@@ -26,13 +27,15 @@ const posts = allPosts
   }));
 ---
 
-<BaseLayout title="Ahmed Khaled" description="AI Engineer | System Engineer. Building intelligent systems at bare-metal speed.">
+<BaseLayout title="Ahmed Khaled" description="AI Engineer | System Engineer. Building intelligent systems.">
   <Header />
   
   <main>
     <!-- Hero -->
-    <section class="min-h-screen flex items-center justify-center px-6">
-      <div class="text-center max-w-3xl stagger">
+    <section class="relative isolate overflow-hidden min-h-screen flex items-center justify-center px-6">
+      <HeroAsciiBackground />
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="relative z-10 text-center max-w-3xl stagger">
         <h1 class="font-serif text-5xl sm:text-6xl md:text-7xl lg:text-8xl mb-8 tracking-tight leading-none">
           Ahmed Khaled
         </h1>
@@ -148,6 +151,17 @@ const posts = allPosts
 </BaseLayout>
 
 <style>
+  /* Darkens the ASCII backdrop behind the hero text and fades it
+     into the black page background at the bottom of the section. */
+  .hero-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at center, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.35) 55%, rgba(0, 0, 0, 0.55) 100%),
+      linear-gradient(to bottom, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.2) 45%, #000000 100%);
+  }
+
   @keyframes blink {
     0%, 100% { opacity: 1; }
     50% { opacity: 0; }

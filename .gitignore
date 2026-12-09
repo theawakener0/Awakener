@@ -22,3 +22,7 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Hero ASCII source photo — only the generated hero-ascii.txt is committed.
+# Keeping the 2.7MB original out of git history keeps pushes fast.
+src/assets/castle.jpg
