@@ -45,3 +45,74 @@ const rows = lines.length;
     opacity: 0.85;
   }
 </style>
+
+<script>
+  // Minimal shimmer: every ~1.6s a handful of characters brighten by one
+  // ramp step and one becomes a small sparkle, like light catching the
+  // castle/clouds. Rebuilt from the original text each tick, so changes
+  // never accumulate. Paused off-screen / in background tabs, and skipped
+  // entirely for prefers-reduced-motion. Characters behind the hero text
+  // (centre band) are left alone so the name stays calm and readable.
+  const pre = document.querySelector('.hero-ascii pre');
+  if (pre && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const RAMP = ' .:-=+*#%@';
+    const original = pre.textContent ?? '';
+    const lines = original.split('\n');
+    const rows = lines.length;
+    const cols = Math.max(...lines.map((line) => line.length));
+
+    const candidates: number[] = [];
+    let idx = 0;
+    lines.forEach((line, row) => {
+      for (let col = 0; col < line.length; col++, idx++) {
+        const ch = line[col];
+        const inCentre =
+          col > cols * 0.28 && col < cols * 0.72 && row > rows * 0.36 && row < rows * 0.64;
+        if (!inCentre && row < rows * 0.8 && '.:+*#%'.includes(ch)) {
+          candidates.push(idx);
+        }
+      }
+      idx++; // newline
+    });
+
+    let timer: ReturnType<typeof setInterval> | null = null;
+
+    const tick = () => {
+      const chars = original.split('');
+      const picked = new Set<number>();
+      while (picked.size < 5 && candidates.length > 0) {
+        picked.add(candidates[Math.floor(Math.random() * candidates.length)]);
+      }
+      picked.forEach((i) => {
+        const step = RAMP.indexOf(chars[i]);
+        if (step >= 0 && step < RAMP.length - 1) chars[i] = RAMP[step + 1];
+      });
+      // One occasional sparkle among the same picks.
+      const sparkle = candidates[Math.floor(Math.random() * candidates.length)];
+      if (sparkle !== undefined) chars[sparkle] = '*';
+      pre.textContent = chars.join('');
+    };
+
+    const start = () => {
+      if (!timer) timer = setInterval(tick, 1600);
+    };
+    const stop = () => {
+      if (timer) clearInterval(timer);
+      timer = null;
+      pre.textContent = original;
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !document.hidden) start();
+        else stop();
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(pre);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stop();
+    });
+  }
+</script>
