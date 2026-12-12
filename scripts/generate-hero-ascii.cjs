@@ -1,6 +1,12 @@
 // Regenerates src/components/hero-ascii.txt from src/assets/castle.jpg.
 // Run manually (not at build time): node scripts/generate-hero-ascii.cjs
 // Bright pixels map to dense characters, dark pixels to sparse ones.
+//
+// WARNING: this no longer reproduces the shipped hero-ascii.txt. The
+// current asset is derived from scripts/hero-ascii-source.txt by
+// scripts/quantize-hero-ascii.cjs (250 cols, 68 rows, 22-step ramp).
+// Running this script overwrites it with the older 240-col, 10-step
+// version — use quantize-hero-ascii.cjs to rebuild the current asset.
 const { createCanvas, loadImage } = require('canvas');
 const fs = require('fs');
 const path = require('path');
